@@ -1,6 +1,6 @@
 #-------------------------------------------------------------------------------
-#                           Smart plug SofOFF S20
-#                             v1.8.0 27/01/2026
+#                                Smart plug
+#                             v1.8.1 27/01/2026
 #                    By Massimo "RedFoxy Darrest" Ciccio'
 #            https://me.redfoxy.eu - https://github.com/RedFoxy
 #-------------------------------------------------------------------------------
@@ -51,23 +51,18 @@ esphome:
     priority: -10
     then:
       - lambda: |-
-          if (id(timer_status)) {
-            ESP_LOGI("boot", "Timer from memory: ENABLED");
+          if (id(timer_switch).state) {
+            ESP_LOGI("boot", "Timer restore state: ENABLED");
           } else {
-            ESP_LOGI("boot", "Timer from memory: DISABLED");
+            ESP_LOGI("boot", "Timer restore state: DISABLED");
           }
 
+#-------------------------------------------------------------------------------
 esp8266:
   board: $board_type
   restore_from_flash: true
 
 logger:
-
-globals:
-  - id: timer_status
-    type: bool
-    restore_value: yes
-    initial_value: 'true'
 
 api:
   encryption:
@@ -119,7 +114,6 @@ time:
           time_t currTime = id(local_time).now().timestamp;
           strftime(str, sizeof(str), "%Y-%m-%d %H:%M", localtime(&currTime));
           id(current_time).publish_state(str);
-
           id(check_schedule).execute();
 
     on_time:
@@ -132,7 +126,7 @@ script:
   - id: check_schedule
     then:
       - lambda: |-
-          if (!id(timer_status)) {
+          if (!id(timer_switch).state) {
             return;
           }
 
@@ -163,12 +157,12 @@ script:
 
           if (should_be_on) {
             if (!id(relay1).state) {
-              ESP_LOGI("timer_logic", "Timer ON: Automatic turn ON");
+              ESP_LOGI("timer_logic", "Timer ON: Auto-Start");
               id(relay1).turn_on();
             }
           } else {
             if (id(relay1).state) {
-              ESP_LOGI("timer_logic", "Timer OFF: Automatic turn OFF");
+              ESP_LOGI("timer_logic", "Timer OFF: Auto-Stop");
               id(relay1).turn_off();
             }
           }
@@ -182,7 +176,6 @@ button:
 binary_sensor:
   - platform: status
     name: $devicename Stato
-
   - platform: gpio
     pin:
       number: GPIO13
@@ -190,7 +183,7 @@ binary_sensor:
         input: true
         pullup: true
       inverted: true
-    name: $devicename Button
+    name: $devicename Pulsante Fisico
     icon: "mdi:gesture-tap-button"
     on_press:
       - switch.toggle: relay1
@@ -208,17 +201,12 @@ switch:
     name: $devicename Abilita Timer
     id: timer_switch
     icon: "mdi:timer-cog"
+    optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
-    lambda: |-
-      return id(timer_status);
     turn_on_action:
-      - lambda: |-
-          id(timer_status) = true;
-          id(check_schedule).execute();
-      - logger.log: "Timer ENABLED!"
+      - logger.log: "Timer ENABLED"
+      - script.execute: check_schedule
     turn_off_action:
-      - lambda: |-
-          id(timer_status) = false;
       - logger.log: "Timer DISABLED"
 
 sensor:
@@ -231,7 +219,6 @@ sensor:
     name: $devicename WiFi Signal
     update_interval: 60s
 
-#-------------------------------------------------------------------------------
 select:
 #------------------------------------------------------------------------------- Hour on
   - platform: template
