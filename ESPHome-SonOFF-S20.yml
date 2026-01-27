@@ -202,7 +202,7 @@ switch:
     id: timer_switch
     icon: "mdi:timer-cog"
     optimistic: true
-    restore_mode: RESTORE_DEFAULT_ON
+    restore_mode: RESTORE_DEFAULT_OFF
     turn_on_action:
       - logger.log: "Timer ENABLED"
       - script.execute: check_schedule
@@ -228,7 +228,7 @@ select:
     restore_value: yes
     optimistic: true
     options: ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"]
-    initial_option: "21"
+    initial_option: "00"
 
 #-------------------------------------------------------------------------------Minutes on
   - platform: template
