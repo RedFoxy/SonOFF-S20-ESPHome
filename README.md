@@ -7,6 +7,8 @@ This project provides a robust **ESPHome configuration** specifically designed f
 
 Unlike standard timers that trigger only at a specific second, this configuration uses **Interval Logic**. This means if power is cut and restored in the middle of the "ON" period, the device smarty calculates if it should be ON or OFF immediately after booting.
 
+<a href="https://paypal.me/redfoxydarrest" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-blue.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+
 ### Key Features
 
 *   **Smart Interval Logic:** Instead of just checking for "Time = X", it checks "Is Time between Start and End?".
